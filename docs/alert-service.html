@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Service API - Angular Alert Notifications</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        Angular Alert Notifications
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="getting-started.html">Getting Started</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="alert-service.html" class="active">Alert Service</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="testing.html">Testing</a>
+    </nav>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Alert Service API</h3>
+
+        <a href="#overview">Overview</a>
+        <a href="#alert-model">Alert Model</a>
+        <a href="#alert-type">AlertType Enum</a>
+        <a href="#methods">Service Methods</a>
+        <a href="#success-error">Success &amp; Error</a>
+        <a href="#info-warn">Info &amp; Warning</a>
+        <a href="#clear">Clear Alerts</a>
+        <a href="#recipes">Code Recipes</a>
+    </aside>
+
+    <main class="content">
+
+        <section class="hero">
+            <h1>AlertService &amp; Data Models</h1>
+
+            <p>
+                Complete API reference for <code>AlertService</code>, the <code>Alert</code> model class, 
+                and notification configuration options.
+            </p>
+        </section>
+
+        <section id="overview">
+            <h2>Service Overview</h2>
+
+            <p>
+                <code>AlertService</code> is an application-wide singleton provided in the root injector (<code>providedIn: 'root'</code>). 
+                Any component or service can inject it to raise notifications without needing template references or child component access.
+            </p>
+
+            <pre><code>import { Component } from '@angular/core';
+import { AlertService } from './_alert';
+
+@Component({ ... })
+export class MyComponent {
+    constructor(private alertService: AlertService) { }
+
+    submit() {
+        this.alertService.success('Record saved successfully!');
+    }
+}</code></pre>
+        </section>
+
+        <section id="alert-model">
+            <h2>The Alert Model</h2>
+
+            <p>The <code>Alert</code> class represents a single notification payload:</p>
+
+            <pre><code>export class Alert {
+    id?: string;
+    type?: AlertType;
+    message?: string;
+    autoClose?: boolean;
+    keepAfterRouteChange?: boolean;
+    fade?: boolean;
+
+    constructor(init?: Partial&lt;Alert&gt;) {
+        Object.assign(this, init);
+    }
+}</code></pre>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Type</th>
+                        <th>Default</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td><code>string</code></td>
+                        <td><code>'default-alert'</code></td>
+                        <td>Identifier matching the target <code>&lt;alert id="..."&gt;</code> element.</td>
+                    </tr>
+                    <tr>
+                        <td><code>type</code></td>
+                        <td><code>AlertType</code></td>
+                        <td>-</td>
+                        <td>Enum defining the visual notification severity.</td>
+                    </tr>
+                    <tr>
+                        <td><code>message</code></td>
+                        <td><code>string</code></td>
+                        <td>-</td>
+                        <td>HTML or text content rendered inside the alert box.</td>
+                    </tr>
+                    <tr>
+                        <td><code>autoClose</code></td>
+                        <td><code>boolean</code></td>
+                        <td><code>false</code></td>
+                        <td>If true, automatically dismisses the alert after 3 seconds.</td>
+                    </tr>
+                    <tr>
+                        <td><code>keepAfterRouteChange</code></td>
+                        <td><code>boolean</code></td>
+                        <td><code>false</code></td>
+                        <td>If true, survives exactly one router navigation transition.</td>
+                    </tr>
+                    <tr>
+                        <td><code>fade</code></td>
+                        <td><code>boolean</code></td>
+                        <td><code>true</code></td>
+                        <td>When true, fades out smoothly for 250ms before removal.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="alert-type">
+            <h2>AlertType Enum</h2>
+
+            <pre><code>export enum AlertType {
+    Success,  // 0
+    Error,    // 1
+    Info,     // 2
+    Warning   // 3
+}</code></pre>
+        </section>
+
+        <section id="methods">
+            <h2>Service Methods Reference</h2>
+
+            <h3><code>onAlert(id?: string): Observable&lt;Alert&gt;</code></h3>
+            <p>Returns an observable stream of alerts filtered by the specified <code>id</code> (defaults to <code>'default-alert'</code>).</p>
+
+            <hr>
+
+            <h3 id="success-error"><code>success(message: string, options?: Partial&lt;Alert&gt;): void</code></h3>
+            <p>Dispatches an alert with <code>AlertType.Success</code>.</p>
+
+            <pre><code>this.alertService.success('Data synced!', { autoClose: true });</code></pre>
+
+            <hr>
+
+            <h3><code>error(message: string, options?: Partial&lt;Alert&gt;): void</code></h3>
+            <p>Dispatches an alert with <code>AlertType.Error</code>.</p>
+
+            <pre><code>this.alertService.error('Connection failed. Please retry.');</code></pre>
+
+            <hr>
+
+            <h3 id="info-warn"><code>info(message: string, options?: Partial&lt;Alert&gt;): void</code></h3>
+            <p>Dispatches an alert with <code>AlertType.Info</code>.</p>
+
+            <pre><code>this.alertService.info('Maintenance scheduled at midnight.');</code></pre>
+
+            <hr>
+
+            <h3><code>warn(message: string, options?: Partial&lt;Alert&gt;): void</code></h3>
+            <p>Dispatches an alert with <code>AlertType.Warning</code>.</p>
+
+            <pre><code>this.alertService.warn('Session will expire in 5 minutes.');</code></pre>
+
+            <hr>
+
+            <h3 id="clear"><code>clear(id?: string): void</code></h3>
+            <p>Emits an empty alert payload for the given ID (or default), instructing the alert component to clear its notifications.</p>
+
+            <pre><code>// Clear default alert box
+this.alertService.clear();
+
+// Clear specific alert box
+this.alertService.clear('alert-1');</code></pre>
+        </section>
+
+        <section id="recipes">
+            <h2>Common Recipes</h2>
+
+            <h3>1. Preserving an alert across route redirection</h3>
+            <pre><code>loginUser() {
+    this.authService.login().subscribe(() =&gt; {
+        this.alertService.success('Welcome back!', { keepAfterRouteChange: true });
+        this.router.navigate(['/dashboard']);
+    });
+}</code></pre>
+
+            <h3>2. Targeting an independent sidebar alert region</h3>
+            <pre><code>saveSettings() {
+    this.alertService.info('Saving settings...', { 
+        id: 'sidebar-alert',
+        autoClose: true 
+    });
+}</code></pre>
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Angular Alert Notifications</h3>
+            <p>A reactive notification architecture for Angular 22 applications.</p>
+        </div>
+
+        <div class="footer-links">
+            <div>
+                <h4>Documentation</h4>
+                <a href="index.html">Home</a>
+                <a href="getting-started.html">Getting Started</a>
+                <a href="architecture.html">Architecture</a>
+                <a href="alert-service.html">Alert Service</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="testing.html">Testing</a>
+            </div>
+
+            <div>
+                <h4>Repository</h4>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/pulls" target="_blank" rel="noopener noreferrer">Pull Requests</a>
+            </div>
+
+            <div>
+                <h4>Author</h4>
+                <a href="https://github.com/dinesh-veer" target="_blank" rel="noopener noreferrer">Dinesh Veer</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Dinesh Veer. All rights reserved.</p>
+        <p>Built with Angular 22 &amp; TypeScript.</p>
+    </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>
+
