@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture - Angular Alert Notifications</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        Angular Alert Notifications
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="getting-started.html">Getting Started</a>
+        <a href="architecture.html" class="active">Architecture</a>
+        <a href="alert-service.html">Alert Service</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="testing.html">Testing</a>
+    </nav>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Architecture</h3>
+
+        <a href="#overview">Overview</a>
+        <a href="#pub-sub">Pub-Sub Pattern</a>
+        <a href="#standalone">Standalone Components</a>
+        <a href="#control-flow">Modern @for Loop</a>
+        <a href="#routing">Router Integration</a>
+        <a href="#multi-target">Target Isolation</a>
+        <a href="#change-detection">Change Detection</a>
+    </aside>
+
+    <main class="content">
+
+        <section class="hero">
+            <h1>Architecture &amp; Design</h1>
+
+            <p>
+                Explore the internal mechanics of the Alert Notification system: 
+                reactive pub-sub event streaming, standalone components, 
+                and route-aware lifecycle coordination.
+            </p>
+        </section>
+
+        <section id="overview">
+            <h2>System Overview</h2>
+
+            <p>
+                The architecture decouples the producer of an alert (such as a data-fetching service, form submission, or error handler) 
+                from the visual consumer (the <code>&lt;alert&gt;</code> component). 
+                Neither component needs a direct reference to the other; communication happens strictly via 
+                a centralized, observable-driven service.
+            </p>
+
+            <div class="flow">
+                <div class="flow-box">Caller / Producer</div>
+                <div class="arrow">➔</div>
+                <div class="flow-box">AlertService (Subject)</div>
+                <div class="arrow">➔</div>
+                <div class="flow-box">onAlert(id) Stream</div>
+                <div class="arrow">➔</div>
+                <div class="flow-box">AlertComponent UI</div>
+            </div>
+        </section>
+
+        <section id="pub-sub">
+            <h2>Reactive Pub-Sub with RxJS</h2>
+
+            <p>
+                At the core of the service lies a private RxJS <code>Subject&lt;Alert&gt;</code>. 
+                When any alert method is invoked (<code>success</code>, <code>error</code>, etc.), 
+                an <code>Alert</code> instance is published to the subject. 
+                Subscribers receive this stream via <code>onAlert(id)</code>:
+            </p>
+
+            <pre><code>// alert.service.ts
+@Injectable({ providedIn: 'root' })
+export class AlertService {
+    private subject = new Subject&lt;Alert&gt;();
+    private defaultId = 'default-alert';
+
+    onAlert(id = this.defaultId): Observable&lt;Alert&gt; {
+        return this.subject.asObservable().pipe(filter(x =&gt; !!x && x.id === id));
+    }
+}</code></pre>
+
+            <p>
+                The <code>filter</code> operator ensures that alert components only process notifications intended for their assigned ID.
+            </p>
+        </section>
+
+        <section id="standalone">
+            <h2>Standalone Component Architecture</h2>
+
+            <p>
+                In modern Angular 22, all components are standalone, declaring their direct template dependencies explicitly:
+            </p>
+
+            <pre><code>@Component({
+    selector: 'alert',
+    standalone: true,
+    imports: [CommonModule],
+    templateUrl: './alert.component.html'
+})
+export class AlertComponent implements OnInit, OnDestroy {
+    @Input() id = 'default-alert';
+    @Input() fade = true;
+    ...
+}</code></pre>
+        </section>
+
+        <section id="control-flow">
+            <h2>Modern Control Flow (@for)</h2>
+
+            <p>
+                The alert rendering template leverages Angular's native built-in control flow syntax. 
+                This provides improved runtime performance and built-in element tracking:
+            </p>
+
+            <pre><code>@for (alert of alerts; track alert) {
+    &lt;div [class]="cssClass(alert)"&gt;
+        &lt;a class="close" (click)="removeAlert(alert)"&gt;&times;&lt;/a&gt;
+        &lt;span [innerHTML]="alert.message"&gt;&lt;/span&gt;
+    &lt;/div&gt;
+}</code></pre>
+        </section>
+
+        <section id="routing">
+            <h2>Router Navigation Lifecycle</h2>
+
+            <p>
+                When a user navigates between views, existing notifications are normally cleared to keep the screen fresh. 
+                The <code>AlertComponent</code> subscribes to the Angular Router's <code>NavigationStart</code> events:
+            </p>
+
+            <pre><code>this.routeSubscription = this.router.events.subscribe(event =&gt; {
+    if (event instanceof NavigationStart) {
+        this.alertService.clear(this.id);
+    }
+});</code></pre>
+
+            <p>
+                If an alert specifies <code>keepAfterRouteChange: true</code>, it survives exactly one route change 
+                (the flag is consumed on the first navigation event and cleared thereafter).
+            </p>
+        </section>
+
+        <section id="multi-target">
+            <h2>Multi-Target Isolation</h2>
+
+            <p>
+                A single view can embed multiple independent alert boxes by specifying distinct <code>id</code> inputs:
+            </p>
+
+            <pre><code>&lt;!-- Left Column --&gt;
+&lt;alert id="alert-1"&gt;&lt;/alert&gt;
+
+&lt;!-- Right Column --&gt;
+&lt;alert id="alert-2"&gt;&lt;/alert&gt;</code></pre>
+
+            <p>
+                Calling <code>alertService.success('Left message', { id: 'alert-1' })</code> exclusively alerts the left box, 
+                leaving other alert components untouched.
+            </p>
+        </section>
+
+        <section id="change-detection">
+            <h2>Change Detection &amp; Performance</h2>
+
+            <p>
+                To support modern zoneless execution strategies and event coalescing, <code>AlertComponent</code> 
+                explicitly triggers <code>ChangeDetectorRef.markForCheck()</code> when alerts arrive, mutate, or fade. 
+                This guarantees immediate rendering across both Zone-based and zoneless Angular runtimes.
+            </p>
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Angular Alert Notifications</h3>
+            <p>A reactive notification architecture for Angular 22 applications.</p>
+        </div>
+
+        <div class="footer-links">
+            <div>
+                <h4>Documentation</h4>
+                <a href="index.html">Home</a>
+                <a href="getting-started.html">Getting Started</a>
+                <a href="architecture.html">Architecture</a>
+                <a href="alert-service.html">Alert Service</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="testing.html">Testing</a>
+            </div>
+
+            <div>
+                <h4>Repository</h4>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/pulls" target="_blank" rel="noopener noreferrer">Pull Requests</a>
+            </div>
+
+            <div>
+                <h4>Author</h4>
+                <a href="https://github.com/dinesh-veer" target="_blank" rel="noopener noreferrer">Dinesh Veer</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Dinesh Veer. All rights reserved.</p>
+        <p>Built with Angular 22 &amp; TypeScript.</p>
+    </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>
+
