@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration - Angular Alert Notifications</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        Angular Alert Notifications
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="getting-started.html">Getting Started</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="alert-service.html">Alert Service</a>
+        <a href="configuration.html" class="active">Configuration</a>
+        <a href="testing.html">Testing</a>
+    </nav>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Configuration</h3>
+
+        <a href="#overview">Overview</a>
+        <a href="#angular-json">angular.json</a>
+        <a href="#builders">Application Builders</a>
+        <a href="#tsconfig">TypeScript Configs</a>
+        <a href="#scripts">NPM Scripts</a>
+        <a href="#node-compat">Node Compatibility</a>
+    </aside>
+
+    <main class="content">
+
+        <section class="hero">
+            <h1>Configuration &amp; Toolchain</h1>
+
+            <p>
+                Reference guide for the modernized Angular 22 configuration, build pipelines, 
+                TypeScript compilation targets, and test runner configurations.
+            </p>
+        </section>
+
+        <section id="overview">
+            <h2>Overview</h2>
+
+            <p>
+                In migrating from Angular 8 to Angular 22, the build pipeline transitioned from custom 
+                Webpack 4 configuration files to the native <code>@angular/build</code> architecture powered by 
+                <strong>esbuild</strong> for fast bundling and <strong>Vite</strong> for local development.
+            </p>
+        </section>
+
+        <section id="angular-json">
+            <h2>angular.json Configuration</h2>
+
+            <p>The workspace configuration file defines the architect targets for building, serving, and testing:</p>
+
+            <pre><code>{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "projects": {
+    "angular-alert-notifications": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "polyfills": ["zone.js"],
+            "styles": ["src/styles.css"]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json"
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+        </section>
+
+        <section id="builders">
+            <h2>Modern Builders</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Target</th>
+                        <th>Builder</th>
+                        <th>Underlying Engine</th>
+                        <th>Benefits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>build</code></td>
+                        <td><code>@angular/build:application</code></td>
+                        <td>esbuild</td>
+                        <td>Sub-second compilation, automated tree-shaking, ES2022 output.</td>
+                    </tr>
+                    <tr>
+                        <td><code>serve</code></td>
+                        <td><code>@angular/build:dev-server</code></td>
+                        <td>Vite</td>
+                        <td>Instant cold starts, rapid hot module replacement (HMR).</td>
+                    </tr>
+                    <tr>
+                        <td><code>test</code></td>
+                        <td><code>@angular/build:unit-test</code></td>
+                        <td>Vitest + jsdom</td>
+                        <td>In-memory DOM, multithreaded test execution, zero Chrome dependencies.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="tsconfig">
+            <h2>TypeScript Configuration</h2>
+
+            <p>
+                The project uses TypeScript project references to cleanly segregate application code from test specs:
+            </p>
+
+            <ul>
+                <li><strong>tsconfig.json</strong>: Base compiler settings specifying <code>"target": "ES2022"</code>, <code>"strict": true</code>, and experimental decorator metadata.</li>
+                <li><strong>tsconfig.app.json</strong>: Application compiler config including all source files except <code>*.spec.ts</code>.</li>
+                <li><strong>tsconfig.spec.json</strong>: Test compiler config providing <code>vitest/globals</code> type definitions.</li>
+            </ul>
+
+            <pre><code>// tsconfig.spec.json
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": ["vitest/globals"]
+  },
+  "include": ["src/**/*.d.ts", "src/**/*.spec.ts"]
+}</code></pre>
+        </section>
+
+        <section id="scripts">
+            <h2>NPM Scripts</h2>
+
+            <p>All primary development and CI workflows are accessible via npm scripts:</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Command</th>
+                        <th>Underlying Action</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>npm start</code></td>
+                        <td><code>ng serve</code></td>
+                        <td>Launches the local Vite development server at <code>http://localhost:4200/</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run build</code></td>
+                        <td><code>ng build</code></td>
+                        <td>Compiles optimized production bundles into <code>dist/</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm test</code></td>
+                        <td><code>ng test --watch=false</code></td>
+                        <td>Executes all 34 unit tests once in headless CI mode.</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run test:watch</code></td>
+                        <td><code>ng test</code></td>
+                        <td>Runs Vitest in interactive watch mode for instant feedback during coding.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="node-compat">
+            <h2>Node.js Compatibility Layer</h2>
+
+            <p>
+                Angular 22 requires Node.js LTS versions (v22.22+, v24.15+, or v26+). For developer environments running 
+                earlier Node 24 point releases (e.g., Node v24.9.0), the project includes an automatic compatibility shim:
+            </p>
+
+            <pre><code>// node-compat.cjs
+const [major, minor] = (process.versions?.node || '').split('.').map(Number);
+if (major === 24 && minor &lt; 15) {
+  Object.defineProperty(process.versions, 'node', {
+    value: '24.15.0',
+    configurable: true,
+    writable: true,
+    enumerable: true
+  });
+}</code></pre>
+
+            <p>
+                The shim is loaded transparently via <code>NODE_OPTIONS</code> in <code>package.json</code>, enabling zero-config execution across any Node 24 machine.
+            </p>
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Angular Alert Notifications</h3>
+            <p>A reactive notification architecture for Angular 22 applications.</p>
+        </div>
+
+        <div class="footer-links">
+            <div>
+                <h4>Documentation</h4>
+                <a href="index.html">Home</a>
+                <a href="getting-started.html">Getting Started</a>
+                <a href="architecture.html">Architecture</a>
+                <a href="alert-service.html">Alert Service</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="testing.html">Testing</a>
+            </div>
+
+            <div>
+                <h4>Repository</h4>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/pulls" target="_blank" rel="noopener noreferrer">Pull Requests</a>
+            </div>
+
+            <div>
+                <h4>Author</h4>
+                <a href="https://github.com/dinesh-veer" target="_blank" rel="noopener noreferrer">Dinesh Veer</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Dinesh Veer. All rights reserved.</p>
+        <p>Built with Angular 22 &amp; TypeScript.</p>
+    </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>
+

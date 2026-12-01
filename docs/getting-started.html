@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting Started - Angular Alert Notifications</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        Angular Alert Notifications
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="getting-started.html" class="active">Getting Started</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="alert-service.html">Alert Service</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="testing.html">Testing</a>
+    </nav>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Getting Started</h3>
+
+        <a href="#prerequisites">Prerequisites</a>
+        <a href="#clone">Clone Repository</a>
+        <a href="#install">Install Dependencies</a>
+        <a href="#dev-server">Development Server</a>
+        <a href="#build">Production Build</a>
+        <a href="#tests">Run Unit Tests</a>
+        <a href="#node-compat">Node Compatibility</a>
+    </aside>
+
+    <main class="content">
+
+        <section class="hero">
+            <h1>Getting Started</h1>
+
+            <p>
+                Follow this quickstart guide to clone the repository, install dependencies, 
+                run the modern development server, and verify unit test suites.
+            </p>
+        </section>
+
+        <section id="prerequisites">
+            <h2>Prerequisites</h2>
+
+            <p>Ensure that your workstation meets the following runtime requirements:</p>
+
+            <ul>
+                <li><strong>Node.js</strong>: <code>v22.22+</code>, <code>v24.x</code>, or <code>v26+</code>. (A built-in compatibility shim is included for Node 24 pre-LTS releases).</li>
+                <li><strong>npm</strong>: <code>v10.x</code> or <code>v11.x</code></li>
+                <li><strong>Git</strong>: installed and configured in your shell path</li>
+            </ul>
+
+            <pre><code># Check installed runtime versions
+node -v
+npm -v</code></pre>
+        </section>
+
+        <section id="clone">
+            <h2>Clone Repository</h2>
+
+            <p>Clone the project repository from GitHub to your local development workspace:</p>
+
+            <pre><code>git clone https://github.com/dinesh-veer/angular-8-alert-notification.git
+cd angular-8-alert-notification</code></pre>
+        </section>
+
+        <section id="install">
+            <h2>Install Dependencies</h2>
+
+            <p>Install the project dependencies defined in <code>package.json</code>:</p>
+
+            <pre><code>npm install</code></pre>
+
+            <p>
+                This installs the Angular 22 framework packages, Angular CLI with esbuild builders, 
+                TypeScript compiler, and Vitest test runner.
+            </p>
+        </section>
+
+        <section id="dev-server">
+            <h2>Development Server</h2>
+
+            <p>To start the local Vite development server with hot module replacement (HMR):</p>
+
+            <pre><code>npm start</code></pre>
+
+            <p>
+                Navigate to <code>http://localhost:4200/</code> in your browser. The application will automatically reload if you change any of the source files.
+            </p>
+        </section>
+
+        <section id="build">
+            <h2>Production Build</h2>
+
+            <p>To compile and optimize the application into production-ready static assets:</p>
+
+            <pre><code>npm run build</code></pre>
+
+            <p>
+                The compiled artifacts are output to the <code>dist/angular-alert-notifications/</code> directory with content hashing, minification, and dead code elimination enabled.
+            </p>
+        </section>
+
+        <section id="tests">
+            <h2>Run Unit Tests</h2>
+
+            <p>The project uses <strong>Vitest</strong> with <strong>jsdom</strong> for ultra-fast, headless in-memory unit testing without requiring Chrome or Karma:</p>
+
+            <pre><code># Run all test suites once (CI mode)
+npm test
+
+# Run tests in interactive watch mode
+npm run test:watch</code></pre>
+        </section>
+
+        <section id="node-compat">
+            <h2>Node Compatibility Layer</h2>
+
+            <p>
+                Angular 22 requires Node 24 LTS (v24.15.0+). For developers running earlier Node 24 point releases (e.g., v24.9.0), 
+                a seamless preload shim (<code>node-compat.cjs</code>) is wired directly into the npm scripts. 
+                No manual flags or environment configurations are required.
+            </p>
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Angular Alert Notifications</h3>
+            <p>A reactive notification architecture for Angular 22 applications.</p>
+        </div>
+
+        <div class="footer-links">
+            <div>
+                <h4>Documentation</h4>
+                <a href="index.html">Home</a>
+                <a href="getting-started.html">Getting Started</a>
+                <a href="architecture.html">Architecture</a>
+                <a href="alert-service.html">Alert Service</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="testing.html">Testing</a>
+            </div>
+
+            <div>
+                <h4>Repository</h4>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/pulls" target="_blank" rel="noopener noreferrer">Pull Requests</a>
+            </div>
+
+            <div>
+                <h4>Author</h4>
+                <a href="https://github.com/dinesh-veer" target="_blank" rel="noopener noreferrer">Dinesh Veer</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Dinesh Veer. All rights reserved.</p>
+        <p>Built with Angular 22 &amp; TypeScript.</p>
+    </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>
+

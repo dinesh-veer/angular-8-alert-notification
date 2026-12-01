@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing - Angular Alert Notifications</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        Angular Alert Notifications
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="getting-started.html">Getting Started</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="alert-service.html">Alert Service</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="testing.html" class="active">Testing</a>
+    </nav>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Testing Guide</h3>
+
+        <a href="#overview">Overview</a>
+        <a href="#test-suites">Test Suites</a>
+        <a href="#service-tests">AlertService Tests</a>
+        <a href="#component-tests">AlertComponent Tests</a>
+        <a href="#home-multi-tests">Home &amp; Multi-Alert Tests</a>
+        <a href="#timer-mocking">Timer Mocking</a>
+        <a href="#router-mocking">Router Mocking</a>
+        <a href="#running-tests">Running Tests</a>
+    </aside>
+
+    <main class="content">
+
+        <section class="hero">
+            <h1>Unit Testing with Vitest</h1>
+
+            <p>
+                Comprehensive guide to the 34-test suite powered by Vitest, jsdom, and Angular's TestBed.
+            </p>
+        </section>
+
+        <section id="overview">
+            <h2>Testing Architecture</h2>
+
+            <p>
+                Modern Angular 22 replaces legacy Karma and headless Chrome with <strong>Vitest</strong> and <strong>jsdom</strong>. 
+                Unit tests run natively in Node.js with multithreaded workers, executing the entire 34-test suite in under <strong>1.5 seconds</strong>.
+            </p>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>⚡ Fast Execution</h3>
+                    <p>No browser process launching or socket disconnect timeouts. Runs directly in memory.</p>
+                </div>
+
+                <div class="card">
+                    <h3>🛠️ Native Mocking</h3>
+                    <p>Built-in <code>vi.spyOn()</code>, <code>vi.useFakeTimers()</code>, and <code>vi.advanceTimersByTime()</code>.</p>
+                </div>
+
+                <div class="card">
+                    <h3>🎯 100% Passing Coverage</h3>
+                    <p>All core notification behaviors, timings, multi-target scenarios, and route navigation handlers are tested.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="test-suites">
+            <h2>Test Suite Breakdown</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Spec File</th>
+                        <th>Target Under Test</th>
+                        <th>Tests</th>
+                        <th>Coverage Focus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>alert.service.spec.ts</code></td>
+                        <td><code>AlertService</code></td>
+                        <td>8</td>
+                        <td>Publishing success, error, info, warning; default &amp; custom IDs; clear commands; options propagation.</td>
+                    </tr>
+                    <tr>
+                        <td><code>alert.component.spec.ts</code></td>
+                        <td><code>AlertComponent</code></td>
+                        <td>11</td>
+                        <td>DOM rendering, ID filtering, Bootstrap CSS classes, 3s autoClose, 250ms fade transitions, router clearing, keepAfterRouteChange.</td>
+                    </tr>
+                    <tr>
+                        <td><code>home.component.spec.ts</code></td>
+                        <td><code>HomeComponent</code></td>
+                        <td>7</td>
+                        <td>User button clicks, options binding (autoClose &amp; keepAfterRouteChange), AlertService spy verification.</td>
+                    </tr>
+                    <tr>
+                        <td><code>multi-alerts.component.spec.ts</code></td>
+                        <td><code>MultiAlertsComponent</code></td>
+                        <td>5</td>
+                        <td>Dual independent alert containers (<code>alert-1</code> and <code>alert-2</code>), targeted alerting and clearing.</td>
+                    </tr>
+                    <tr>
+                        <td><code>app.component.spec.ts</code></td>
+                        <td><code>AppComponent</code></td>
+                        <td>3</td>
+                        <td>App shell creation, navigation links, alert container element, router outlet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="service-tests">
+            <h2>AlertService Test Implementation</h2>
+
+            <p>Tests verify that the service's RxJS <code>Subject</code> emits proper instances and respects filtering by ID:</p>
+
+            <pre><code>it('should support alerts targeted to specific id', () =&gt; {
+    let defaultAlert: Alert | undefined;
+    let customAlert: Alert | undefined;
+
+    service.onAlert('default-alert').subscribe(alert =&gt; defaultAlert = alert);
+    service.onAlert('custom-box').subscribe(alert =&gt; customAlert = alert);
+
+    service.success('Custom message', { id: 'custom-box' });
+
+    expect(defaultAlert).toBeUndefined();
+    expect(customAlert).toBeDefined();
+    expect(customAlert?.message).toBe('Custom message');
+    expect(customAlert?.id).toBe('custom-box');
+});</code></pre>
+        </section>
+
+        <section id="component-tests">
+            <h2>AlertComponent Test Implementation</h2>
+
+            <p>Component tests verify rendering, dismiss actions, and CSS class generation:</p>
+
+            <pre><code>it('should return correct CSS classes for each alert type', () =&gt; {
+    const successAlert = new Alert({ type: AlertType.Success, fade: false });
+    expect(component.cssClass(successAlert)).toContain('alert alert-dismissable alert-success');
+
+    const errorAlert = new Alert({ type: AlertType.Error, fade: false });
+    expect(component.cssClass(errorAlert)).toContain('alert-danger');
+
+    const fadingAlert = new Alert({ type: AlertType.Success, fade: true });
+    expect(component.cssClass(fadingAlert)).toContain('fade');
+});</code></pre>
+        </section>
+
+        <section id="timer-mocking">
+            <h2>Mocking Timers with Vitest</h2>
+
+            <p>
+                Vitest's <code>vi.useFakeTimers()</code> accurately controls the 3-second <code>autoClose</code> timer 
+                and 250ms fade transition without delays in test execution:
+            </p>
+
+            <pre><code>it('should auto-close alert after 3 seconds when autoClose option is true', () =&gt; {
+    vi.useFakeTimers();
+    try {
+        alertService.success('Auto closing', { autoClose: true });
+        fixture.detectChanges();
+
+        expect(component.alerts.length).toBe(1);
+
+        vi.advanceTimersByTime(3000); // Triggers removeAlert()
+        vi.advanceTimersByTime(250);  // Triggers fade completion timeout
+        fixture.detectChanges();
+
+        expect(component.alerts.length).toBe(0);
+    } finally {
+        vi.useRealTimers();
+    }
+});</code></pre>
+        </section>
+
+        <section id="router-mocking">
+            <h2>Mocking Router Events</h2>
+
+            <p>Router navigation clears are verified by pumping <code>NavigationStart</code> events through a mocked observable stream:</p>
+
+            <pre><code>it('should clear alerts on router NavigationStart', () =&gt; {
+    alertService.success('To be cleared by navigation');
+    fixture.detectChanges();
+
+    expect(component.alerts.length).toBe(1);
+
+    routerEventsSubject.next(new NavigationStart(1, '/multi-alerts'));
+    fixture.detectChanges();
+
+    expect(component.alerts.length).toBe(0);
+});</code></pre>
+        </section>
+
+        <section id="running-tests">
+            <h2>Running the Test Suite</h2>
+
+            <pre><code># Run all tests once
+npm test
+
+# Expected Output:
+# Test Files  5 passed (5)
+#      Tests  34 passed (34)
+#   Duration  ~1.5s</code></pre>
+
+            <p>To launch the interactive watcher that automatically re-runs tests on save:</p>
+
+            <pre><code>npm run test:watch</code></pre>
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Angular Alert Notifications</h3>
+            <p>A reactive notification architecture for Angular 22 applications.</p>
+        </div>
+
+        <div class="footer-links">
+            <div>
+                <h4>Documentation</h4>
+                <a href="index.html">Home</a>
+                <a href="getting-started.html">Getting Started</a>
+                <a href="architecture.html">Architecture</a>
+                <a href="alert-service.html">Alert Service</a>
+                <a href="configuration.html">Configuration</a>
+                <a href="testing.html">Testing</a>
+            </div>
+
+            <div>
+                <h4>Repository</h4>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a href="https://github.com/dinesh-veer/angular-8-alert-notification/pulls" target="_blank" rel="noopener noreferrer">Pull Requests</a>
+            </div>
+
+            <div>
+                <h4>Author</h4>
+                <a href="https://github.com/dinesh-veer" target="_blank" rel="noopener noreferrer">Dinesh Veer</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Dinesh Veer. All rights reserved.</p>
+        <p>Built with Angular 22 &amp; TypeScript.</p>
+    </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>
+
