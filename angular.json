@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "angular-alert-notifications": {
+    "angular-notification": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -53,10 +53,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-alert-notifications:build:production"
+              "buildTarget": "angular-notification:build:production"
             },
             "development": {
-              "buildTarget": "angular-alert-notifications:build:development"
+              "buildTarget": "angular-notification:build:development"
             }
           },
           "defaultConfiguration": "development"
