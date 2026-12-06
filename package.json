@@ -1,5 +1,5 @@
 {
-  "name": "angular-alert-notifications",
+  "name": "angular-notification",
   "version": "1.0.0",
   "scripts": {
     "ng": "NODE_OPTIONS='--require ./node-compat.cjs' ng",
